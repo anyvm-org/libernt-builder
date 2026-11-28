@@ -1,0 +1,23 @@
+{
+  "os": "libernt",
+  "releases": [
+    {
+      "tag": "nt10.0-043-2555",
+      "release": "nt10.0-043-2555",
+      "arch": "x86_64",
+      "sync": "tar",
+      "shutdown": "shutdown /s /t 0",
+      "desktop": false,
+      "build": true
+    },
+    {
+      "tag": "nt10.0-043-2555-aarch64",
+      "release": "nt10.0-043-2555",
+      "arch": "aarch64",
+      "sync": "tar",
+      "shutdown": "shutdown /s /t 0",
+      "desktop": false,
+      "build": true
+    }
+  ]
+}
