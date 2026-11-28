@@ -105,7 +105,12 @@ ls -l "$WORK/anyvmtd-${ARCH}.exe"
 
 echo "=== libernt beforeBuild: busybox-w32 for --sync tar ($ARCH) ==="
 # One pinned busybox-w32 release for both arches; frippery.org rejects
-# bot-like user agents, hence -A.
+# bot-like user agents, hence -A. It also answers some requests from CI
+# runners with a transient 403 (first CI run, 2026-11-28: the x86_64 job
+# got 403 while the aarch64 job fetched the tarball from the same site,
+# and the automatic rerun passed). curl's plain --retry never retries a
+# 4xx, so these downloads add --retry-all-errors; the sha256 check still
+# guards what finally arrives.
 BUSYBOX_VER="FRP-6354-g5f09fb446"
 BB_UA="Mozilla/5.0 (X11; Linux x86_64)"
 BB="$WORK/busybox-${ARCH}.exe"
@@ -115,7 +120,8 @@ if [ "$BB_FLAVOUR" = "w64" ]; then
     BUSYBOX_SHA256="95343c871869cc0ab57ecec26b2f9af0370eb9c954f7e5ddd017163e4e0d09a0"
     BUSYBOX_URL="https://frippery.org/files/busybox/busybox-w64-${BUSYBOX_VER}.exe"
     if [ ! -f "$BB" ] || ! echo "$BUSYBOX_SHA256  $BB" | sha256sum -c --quiet -; then
-        curl -fSL --retry 5 --retry-delay 5 --connect-timeout 30 --max-time 300 \
+        curl -fSL --retry 5 --retry-delay 5 --retry-all-errors \
+             --connect-timeout 30 --max-time 300 \
              -A "$BB_UA" -o "$BB.part" "$BUSYBOX_URL"
         echo "$BUSYBOX_SHA256  $BB.part" | sha256sum -c -
         mv -T "$BB.part" "$BB"
@@ -138,7 +144,8 @@ else
     BB_TGZ="$WORK/busybox-w32-${BUSYBOX_VER}.tgz"
     if [ ! -f "$BB_TGZ" ] \
        || ! echo "$BUSYBOX_SRC_SHA256  $BB_TGZ" | sha256sum -c --quiet -; then
-        curl -fSL --retry 5 --retry-delay 5 --connect-timeout 30 --max-time 300 \
+        curl -fSL --retry 5 --retry-delay 5 --retry-all-errors \
+             --connect-timeout 30 --max-time 300 \
              -A "$BB_UA" -o "$BB_TGZ.part" "$BUSYBOX_SRC_URL"
         echo "$BUSYBOX_SRC_SHA256  $BB_TGZ.part" | sha256sum -c -
         mv "$BB_TGZ.part" "$BB_TGZ"
