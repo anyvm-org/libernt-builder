@@ -31,13 +31,16 @@
 > busybox-w32 is built from source without the UTF-8 code-page manifest,
 > which LiberNT does not support.
 >
-> **Accelerator:** LiberNT boots under TCG and under Windows WHPX. Under KVM
-> nested inside WSL2 on an AMD host it bug-checks about 30 seconds into every
-> boot, on every configuration tried (CPU model, AVX512/XSAVE/x2APIC masks,
-> TSC deadline, Hyper-V enlightenments, irqchip, 1 or 2 vCPUs, BIOS or UEFI):
-> a Debug-build IRQL assertion fires because the IRQL read back from CR8 is
-> not the one the code is running at. The images are therefore built under
-> TCG.
+> **Accelerator:** LiberNT x86_64 boots under TCG and under Windows WHPX.
+> Under KVM inside WSL2 on an AMD host it bug-checks about 30 seconds into
+> every boot: Hyper-V's nested AMD-V now and then lets a guest write to CR8
+> through without the VM exit KVM asked for, KVM then puts its stale value
+> back, and the IRQL the Debug kernel reads from CR8 no longer matches the
+> code it is running, so an IRQL assertion fires. None of the QEMU options
+> tried avoided it. anyvm therefore uses TCG for LiberNT x86_64 on every
+> Linux host that is a Hyper-V guest on an AMD CPU (WSL2, Linux VMs on
+> Hyper-V or Azure) unless `--cpu-type` is given, and the images are built
+> under TCG (GitHub-hosted runners are Azure VMs).
 
 How the images are built:
 
